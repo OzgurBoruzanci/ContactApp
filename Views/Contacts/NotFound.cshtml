@@ -1,0 +1,6 @@
+﻿<div class="alert alert-warning">
+    @((string?) ViewData["Message"] ?? "Contact not found")
+    <div class="mt-2">
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Cancel</a>
+    </div>
+</div>

@@ -1,7 +1,13 @@
+using ContactApp.Services;
+using ContactApp.Controllers;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// DI - Register
+builder.Services.AddSingleton<iContactRepository, InMemoryContactRepository>();
 
 var app = builder.Build();
 
