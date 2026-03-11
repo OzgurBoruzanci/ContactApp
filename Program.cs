@@ -1,5 +1,6 @@
+using ContactApp.Repositories;
 using ContactApp.Services;
-using ContactApp.Controllers;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,7 +8,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 
 // DI - Register
-builder.Services.AddSingleton<iContactRepository, InMemoryContactRepository>();
+
+builder.Services.AddDbContext<ContactDbContext>(options =>
+{
+    var connStr = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? "Data Source=App_Data/contacts.db";
+    options.UseSqlite(connStr);
+});
+
+//builder
+//    .Services
+//    .AddSingleton<IContactRepository, InMemoryContactRepository>();
+
+builder
+    .Services
+    .AddScoped<iContactRepository, EfContactRepository>();
 
 var app = builder.Build();
 
@@ -31,5 +46,15 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+
+using (var scope = app.Services.CreateScope())
+{
+    var dataDir = Path.Combine(app.Environment.ContentRootPath, "App_Data");
+    Directory.CreateDirectory(dataDir);
+
+    var db = scope.ServiceProvider.GetRequiredService<ContactDbContext>();
+    db.Database.Migrate();
+    DbSeeder.Seed(db);
+}
 
 app.Run();
